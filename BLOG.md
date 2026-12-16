@@ -162,14 +162,14 @@ Full write-up: [`agentmesh/benchmarks/results/m6-single-vs-multi.md`](agentmesh/
 
 ---
 
-## The end-to-end demo (S1)
+## The end-to-end demo
 
-With all three systems running, S1 ran the full pipeline: given the 10-lecture knowledge
+With all three systems running, the full pipeline ran: given the 10-lecture knowledge
 graph, find the concepts covered only by lecture notes with no web sources, research
 those gaps, verify the claims, and write the supported facts back through the M5
 security chain.
 
-The task was a single natural-language prompt to the orchestrator. No S1-specific code
+The task was a single natural-language prompt to the orchestrator. No new agent code
 was written. The planner produced a four-step plan and the fleet executed it:
 
 1. **Knowledge agent** queried the graph: AVL tree–related concepts (balance factor,
@@ -182,14 +182,15 @@ was written. The planner produced a four-step plan and the fleet executed it:
 Four new facts now live in DomainGraph (IDs 323–326), gated through the M5
 Verifier-attestation write check.
 
-**What running S1 found.** The demo surfaced two bugs in the M5 auth layer that the M6
+**What the demo found.** The demo surfaced two bugs in the M5 auth layer that the M6
 benchmark's uniform verdict format had never hit. The live Verifier wraps source URLs as
 `[<https://...>]` (angle brackets); `_URL`'s `>` stop-character extracted nothing from
 that form. The orchestrator numbers its claims and the Verifier re-numbers its output,
 producing `1. 1. SUPPORTED`; `_SUPPORTED` required exactly one numeric prefix. Both
 were one-line fixes (PR #40). They only surface in an actual end-to-end live run — the
 M6 benchmark format is too uniform to hit them, and unit tests on the regex alone
-wouldn't have caught the Verifier's natural output style. Running S1 was the right test.
+wouldn't have caught the Verifier's natural output style. Running the full pipeline
+end-to-end was the right test.
 
 ---
 
@@ -209,9 +210,10 @@ Prompt-only fixes regressed within one eval cycle. The citation guard (Research 
 to answer until it's fetched every URL it cites) is more reliable than any instruction
 not to cite unfetched pages.
 
-**Unit tests find most bugs; live runs find the rest.** 289 tests pass before S1. Two
-of them were added after S1 found the auth.py parse gaps. End-to-end runs with a real
-model producing natural output are not replaceable by unit tests against a fixed format.
+**Unit tests find most bugs; live runs find the rest.** 289 tests pass before the demo.
+Two of them were added after the demo found the auth.py parse gaps. End-to-end runs with
+a real model producing natural output are not replaceable by unit tests against a fixed
+format.
 
 **Multi-agent costs are real.** The fleet is 1.5-3x the tokens of the single agent on
 these tasks and adds latency for short tasks (coordination overhead). The benefit is
@@ -221,6 +223,6 @@ less accurate.
 
 ---
 
-**S1 pipeline trace visualization:** [yqx1412.github.io/agent-ecosystem](https://yqx1412.github.io/agent-ecosystem/)
+**Pipeline trace visualization:** [yqx1412.github.io/agent-ecosystem](https://yqx1412.github.io/agent-ecosystem/)
 
 *Code: [agentos](https://github.com/yqx1412/agentos) · [domaingraph](https://github.com/yqx1412/domaingraph) · [agentmesh](https://github.com/yqx1412/agentmesh)*
